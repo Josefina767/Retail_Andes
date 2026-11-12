@@ -28,12 +28,31 @@ const products=[
 }
 ];
 const fmt=n=>'$'+Math.round(n).toLocaleString('es-CL');
+let supabaseClient=null;
+let databaseReady=false;
 let cart=JSON.parse(localStorage.getItem('andes-cart')||'[]');
 let currentProduct='refri';
 let delivery='pickup';
 function persist() {
   localStorage.setItem('andes-cart',JSON.stringify(cart));
   document.getElementById('cart-count').textContent=cart.reduce((a,x)=>a+x.qty,0)
+}
+async function connectDatabase() {
+  const config=window.SUPABASE_CONFIG||{};
+  if(!window.supabase||!config.url||config.url.includes('TU-PROYECTO')||!config.anonKey||config.anonKey.includes('TU-CLAVE')) return;
+  try {
+    supabaseClient=window.supabase.createClient(config.url,config.anonKey);
+    const {data,error}=await supabaseClient.from('products').select('id,name,price,emoji,description,inventory(location,quantity)').eq('active',true).order('id');
+    if(error) throw error;
+    if(data?.length) {
+      products.splice(0,products.length,...data.map(p=>({id:p.id,name:p.name,price:p.price,emoji:p.emoji,desc:p.description,stock:Object.fromEntries((p.inventory||[]).map(i=>[i.location,i.quantity]))})));
+      databaseReady=true;
+      renderHome(document.getElementById('search').value);
+    }
+  } catch(error) {
+    console.error('No se pudo conectar con Supabase:',error.message);
+    toast('No se pudo conectar con la base de datos. Se muestran datos de demostración.');
+  }
 }
 function go(id) {
   document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));
@@ -117,15 +136,33 @@ function renderCheckout() {
 }
 function finishOrder(e) {
   e.preventDefault();
-  let name=document.getElementById('fullname').value.trim();
-  cart=[];
-  persist();
-  document.getElementById('checkout').innerHTML=`<div class="panel empty"><div style="font-size:56px">✅</div><h1>¡Listo! La compra de prueba salió bien</h1><p>Gracias, ${name}. Tu pedido de demostración quedó confirmado.</p><p class="muted">En una compra real, Webpay confirmaría el pago de forma segura.</p><button class="btn" onclick="go('home')">Volver al inicio</button></div>`;
-  document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id==='checkout'));
-  window.scrollTo( {
-    top:0,behavior:'smooth'
+  if(!supabaseClient||!databaseReady) {
+    toast('Configura Supabase para guardar pedidos en la base de datos.');
+    return;
   }
-  )
+  let name=document.getElementById('fullname').value.trim();
+  const submit=e.submitter;
+  submit.disabled=true;
+  submit.textContent='Guardando pedido…';
+  supabaseClient.rpc('place_order',{
+    customer_name:name,
+    customer_email:document.getElementById('email').value.trim(),
+    customer_phone:document.getElementById('phone').value.trim(),
+    items:cart.map(x=>({id:x.id,qty:x.qty,delivery:x.delivery,where:x.where}))
+  }).then(({data,error})=>{
+    if(error) throw error;
+    cart=[];
+    persist();
+    document.getElementById('checkout').innerHTML=`<div class="panel empty"><div style="font-size:56px">✅</div><h1>¡Listo! La compra de prueba salió bien</h1><p>Gracias, ${name}. Tu pedido #${data.order_id} quedó guardado.</p><p class="muted">El pago es simulado; no se almacenaron datos de tarjeta.</p><button class="btn" onclick="go('home')">Volver al inicio</button></div>`;
+    document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id==='checkout'));
+    window.scrollTo({top:0,behavior:'smooth'});
+  }).catch(error=>{
+    console.error('No se pudo guardar el pedido:',error.message);
+    toast(error.message||'No se pudo guardar el pedido. Inténtalo nuevamente.');
+    submit.disabled=false;
+    submit.textContent='Confirmar y pagar';
+  });
+  return;
 }
 function toast(s) {
   let e=document.getElementById('toast');
@@ -136,3 +173,4 @@ function toast(s) {
 document.getElementById('search').addEventListener('input',e=>renderHome(e.target.value));
 renderHome();
 persist();
+connectDatabase();
