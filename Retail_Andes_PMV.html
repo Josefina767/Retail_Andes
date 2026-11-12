@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Retail Andes | Compra omnicanal</title><link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="top">
+      <div class="shell bar">
+        <div class="brand" onclick="go('home')">
+          Retail<span>Andes</span>
+        </div>
+        <nav>
+          <button class="navbtn" onclick="go('home')">Línea Blanca</button><button class="navbtn" onclick="go('home')">Electrodomésticos</button><button class="navbtn" onclick="go('home')">Muebles</button><button class="navbtn" onclick="go('home')">Tecnología</button>
+        </nav>
+        <button class="cart-link" onclick="go('cart')">🛒 Carro <span id="cart-count">0</span></button>
+      </div>
+      <div class="search">
+        <div class="shell">
+          <input id="search" placeholder="Buscar productos, marcas y categorías…" aria-label="Buscar productos">
+        </div>
+      </div>
+    </header>
+    <main class="shell main">
+      <section id="home" class="screen active">
+        <div class="hero">
+          <div>
+            <h1>
+              Compra en línea, <span class="hero-mark">retira donde quieras</span>
+            </h1>
+            <p>
+              Revisa cuánto stock queda en nuestras tiendas y en el Centro de Distribución.
+            </p>
+            <button class="btn" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Ver productos</button>
+          </div>
+          <div class="hero-badge">
+            🏬
+          </div>
+        </div>
+        <h2 class="section-title" id="products">
+          Productos destacados
+        </h2>
+        <div class="grid" id="product-grid">
+        </div>
+      </section>
+      <section id="pdp" class="screen">
+      </section>
+      <section id="cart" class="screen">
+        <p class="crumb">
+          <a href="#" onclick="go('home')">Inicio</a> / Carro
+        </p>
+        <h1 class="section-title">
+          Mi carro
+        </h1>
+        <div id="cart-content">
+        </div>
+      </section>
+      <section id="checkout" class="screen">
+        <p class="crumb">
+          Inicio / Carro / Checkout
+        </p>
+        <h1 class="section-title">
+          Finalizar compra
+        </h1>
+        <div class="steps">
+          <span class="active">1. Datos</span><span class="active">2. Entrega</span><span class="active">3. Pago</span><span>4. Confirmación</span>
+        </div>
+        <div id="checkout-content">
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      © Retail Andes · Santiago · Valparaíso · Concepción · La Serena<br>Esta es una demostración: el stock, el despacho y el pago son simulados.
+    </footer>
+    <div id="toast" class="toast" role="status">
+    </div>
+    <script src="app.js" defer></script>
+  </body>
+</html>
