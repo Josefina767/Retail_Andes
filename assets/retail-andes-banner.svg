@@ -1,49 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 260" role="img" aria-labelledby="title desc">
-  <title id="title">Productos de Retail Andes</title>
-  <desc id="desc">Ilustración de un refrigerador, un televisor y un sofá para el banner de Retail Andes.</desc>
+  <title id="title">Tienda Retail Andes</title>
+  <desc id="desc">Fachada moderna de Retail Andes con toldo naranja y azul.</desc>
   <defs>
-    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6ab8ff"/>
-      <stop offset="1" stop-color="#203b72"/>
-    </linearGradient>
-    <linearGradient id="fridge" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#dce8f6"/>
-      <stop offset=".5" stop-color="#fff"/>
-      <stop offset="1" stop-color="#b5c6dc"/>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#39659e"/>
+      <stop offset="1" stop-color="#102c59"/>
     </linearGradient>
     <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
-      <feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#091b39" flood-opacity=".28"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#091b39" flood-opacity=".25"/>
     </filter>
   </defs>
-
-  <path d="M25 180c20-43 53-65 90-64 30-47 70-62 110-36 30-27 72-19 111 21v98H25z" fill="#7192c5" opacity=".17"/>
-  <circle cx="315" cy="56" r="23" fill="#ff861c" opacity=".95"/>
-  <path d="M23 218h335" stroke="#dce8f6" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
-
+  <ellipse cx="190" cy="236" rx="151" ry="10" fill="#071a38" opacity=".3"/>
   <g filter="url(#shadow)">
-    <!-- Refrigerador -->
-    <rect x="31" y="78" width="66" height="132" rx="8" fill="url(#fridge)" stroke="#fff" stroke-width="2"/>
-    <path d="M32 139h64" stroke="#8ea5c2" stroke-width="2"/>
-    <path d="M86 96v30M86 151v42" stroke="#8298b3" stroke-width="4" stroke-linecap="round"/>
-    <path d="M39 83h50" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>
+    <rect x="47" y="25" width="286" height="48" rx="8" fill="#f7f9fc"/>
+    <text x="190" y="57" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="800" letter-spacing="-.4">
+      <tspan fill="#102c59">Retail</tspan><tspan fill="#ff861c"> Andes</tspan>
+    </text>
 
-    <!-- Televisor y mueble -->
-    <rect x="116" y="55" width="137" height="89" rx="8" fill="#0b1730" stroke="#dce8f6" stroke-width="2"/>
-    <rect x="123" y="62" width="123" height="74" rx="4" fill="url(#screen)"/>
-    <circle cx="218" cy="83" r="16" fill="#ff861c"/>
-    <path d="m127 126 30-31 19 18 20-26 47 49H127z" fill="#e8f2ff" opacity=".94"/>
-    <path d="m157 95 8 10-7 5-6-6zm39-8 9 12-8 4-7-7z" fill="#9bbbe8"/>
-    <path d="M145 145h12l-5 10h-5zm83 0h12l-2 10h-5z" fill="#c5d5ea"/>
-    <rect x="107" y="155" width="157" height="37" rx="5" fill="#dce8f6"/>
-    <path d="M107 166h157" stroke="#a9bdd8" stroke-width="2"/>
-    <path d="M119 192v12m133-12v12" stroke="#dce8f6" stroke-width="5" stroke-linecap="round"/>
-    <circle cx="246" cy="177" r="2" fill="#ff861c"/>
+    <path d="M39 81h302l-9 35H48z" fill="#ff861c"/>
+    <path d="m71 81-5 35H48l9-35zm55 0-1 35h-30l5-35zm56 0 1 35h-30l-1-35zm56 0-1 35h-30l1-35zm56 0 5 35h-30l-5-35zm38 0 9 35h-18l-5-35z" fill="#f7f9fc"/>
+    <rect x="49" y="111" width="282" height="111" fill="#f7f9fc"/>
 
-    <!-- Sofá -->
-    <path d="M277 148a12 12 0 0 1 12-12h43a12 12 0 0 1 12 12v17h-67z" fill="#dce8f6"/>
-    <rect x="268" y="158" width="84" height="45" rx="11" fill="#f7f9fc"/>
-    <path d="M278 163h30v31h-30zm34 0h29v31h-29z" fill="#dce8f6"/>
-    <path d="M264 172a10 10 0 0 1 10-10h6v34h-6a10 10 0 0 1-10-10zm82-10h6a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10h-6z" fill="#ff861c"/>
-    <path d="M279 202v8m59-8v8" stroke="#b7c8df" stroke-width="5" stroke-linecap="round"/>
+    <rect x="66" y="128" width="156" height="77" rx="4" fill="url(#glass)" stroke="#d9e5f3" stroke-width="4"/>
+    <path d="M77 190h134" stroke="#d9e5f3" stroke-opacity=".8" stroke-width="3"/>
+    <path d="M91 143h106" stroke="#d9e5f3" stroke-opacity=".4" stroke-width="2"/>
+    <path d="M123 132v69m44-69v69" stroke="#d9e5f3" stroke-opacity=".28" stroke-width="2"/>
+    <path d="M77 205h134" stroke="#ff861c" stroke-width="4"/>
+
+    <rect x="239" y="128" width="72" height="94" rx="4" fill="#193969"/>
+    <rect x="247" y="137" width="56" height="76" rx="2" fill="url(#glass)"/>
+    <path d="M275 138v74" stroke="#d9e5f3" stroke-opacity=".6" stroke-width="2"/>
+    <circle cx="294" cy="178" r="3" fill="#ff861c"/>
+
+    <path d="M42 222h296" stroke="#dce8f6" stroke-opacity=".9" stroke-width="6" stroke-linecap="round"/>
+    <path d="M59 232h262" stroke="#ff861c" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
   </g>
 </svg>

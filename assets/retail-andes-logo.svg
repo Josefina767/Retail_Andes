@@ -1,10 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 82" role="img" aria-labelledby="title">
   <title id="title">Retail Andes</title>
-  <circle cx="51" cy="18" r="8" fill="#ff861c"/>
-  <path d="M7 62 27 34l13 17 15-24 25 35H7Z" fill="#fff"/>
-  <path d="m27 34 8 11-7 4-6-6zm28-7 9 13-8 4-7-6z" fill="#c8d8ed"/>
-  <text y="54" font-family="Arial, Helvetica, sans-serif" font-size="37" font-weight="800" letter-spacing="-.8">
-    <tspan x="91" fill="#fff">Retail</tspan><tspan x="200" fill="#ff861c">Andes</tspan>
+  <g aria-hidden="true">
+    <path d="m7 32 9-21h52l10 21v4H7z" fill="#ff861c"/>
+    <path d="m19 14-8 18h13l4-18zm22 0-1 18h14l-4-18zm20 0 7 18h13l-8-18z" fill="#fff"/>
+    <path d="M11 36h62v37H11z" fill="#fff"/>
+    <path d="M17 43h27v24H17z" fill="#102c59"/>
+    <path d="M48 43h19v30H48z" fill="#193969"/>
+    <path d="M51 46h13v15H51z" fill="#dce8f6"/>
+    <path d="M55 50h5v11h-5z" fill="#ff861c"/>
+    <circle cx="63" cy="65" r="1.5" fill="#ff861c"/>
+    <path d="M14 73h57" stroke="#ff861c" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <text y="50" font-family="Arial, Helvetica, sans-serif" font-size="37" font-weight="800" letter-spacing="-.7">
+    <tspan x="96" fill="#fff">Retail</tspan><tspan x="207" fill="#ff861c">Andes</tspan>
   </text>
-  <path d="M201 64h99" stroke="#ff861c" stroke-width="4" stroke-linecap="round"/>
+  <path d="M207 63h103" stroke="#ff861c" stroke-width="4" stroke-linecap="round"/>
 </svg>
