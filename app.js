@@ -159,13 +159,30 @@ function finishOrder(e) {
     if(error) throw error;
     if(!data?.url||!data?.token) throw new Error('Flow no devolvió el enlace de pago.');
     window.location.assign(`${data.url}?token=${encodeURIComponent(data.token)}`);
-  }).catch(error=>{
-    console.error('No se pudo iniciar el pago de prueba:',error.message);
-    toast(error.message||'No se pudo iniciar Flow. Revisa la configuración del entorno de pruebas.');
+  }).catch(async error=>{
+    const message=await paymentErrorMessage(error);
+    console.error('No se pudo iniciar el pago de prueba:',{message,status:error?.context?.status||null});
+    toast(message,8000);
     submit.disabled=false;
     submit.textContent='Reintentar pago';
   });
   return;
+}
+async function paymentErrorMessage(error) {
+  const response=error?.context;
+  if(response&&typeof response.clone==='function') {
+    try {
+      const payload=await response.clone().json();
+      if(typeof payload?.error==='string'&&payload.error.trim()) return payload.error;
+      if(typeof payload?.message==='string'&&payload.message.trim()) return payload.message;
+    } catch {
+      try {
+        const text=await response.clone().text();
+        if(text.trim()) return text.trim();
+      } catch {}
+    }
+  }
+  return error?.message||'No se pudo iniciar Flow. Revisa la configuración del entorno de pruebas.';
 }
 async function handleFlowReturn() {
   const token=new URLSearchParams(window.location.search).get('token');
@@ -193,11 +210,12 @@ async function handleFlowReturn() {
     el.innerHTML='<div class="panel empty"><h2>No pudimos confirmar el pago</h2><p class="muted">Revisa el estado en Flow Sandbox y vuelve a intentar la verificación.</p><button class="btn" onclick="go(\'cart\')">Volver al carro</button></div>';
   }
 }
-function toast(s) {
+function toast(s,duration=2300) {
   let e=document.getElementById('toast');
   e.textContent=s;
   e.style.display='block';
-  setTimeout(()=>e.style.display='none',2300)
+  clearTimeout(e.hideTimer);
+  e.hideTimer=setTimeout(()=>e.style.display='none',duration)
 }
 document.getElementById('search').addEventListener('input',e=>renderHome(e.target.value));
 renderHome();
