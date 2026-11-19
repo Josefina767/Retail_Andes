@@ -9,21 +9,33 @@
         <div class="brand" onclick="go('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('home')}" role="button" tabindex="0" aria-label="Retail Andes, ir al inicio">
           <img class="brand-logo" src="assets/retail-andes-logo.svg" alt="Logotipo Retail Andes">
         </div>
-        <nav>
-          <button class="navbtn" onclick="go('home')">Línea Blanca</button><button class="navbtn" onclick="go('home')">Electrodomésticos</button><button class="navbtn" onclick="go('home')">Muebles</button><button class="navbtn" onclick="go('home')">Tecnología</button>
-        </nav>
+        <div class="search" role="search">
+          <div class="searchbox">
+            <input id="search" placeholder="Buscar productos, marcas y categorías…" aria-label="Buscar productos">
+            <button class="search-submit" type="button" onclick="document.getElementById('search').focus()" aria-label="Buscar">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="10.8" cy="10.8" r="6.5"></circle><path d="m16 16 4.5 4.5"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
         <button class="cart-link" onclick="go('cart')" aria-label="Abrir carro de compras">
           <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"></path>
             <circle cx="10" cy="20" r="1.4"></circle>
             <circle cx="18" cy="20" r="1.4"></circle>
           </svg>
-          Carro <span id="cart-count">0</span>
+          <span>Carro</span><span id="cart-count" class="cart-count">0</span>
         </button>
       </div>
-      <div class="search">
-        <div class="shell">
-          <input id="search" placeholder="Buscar productos, marcas y categorías…" aria-label="Buscar productos">
+      <div class="category-row">
+        <div class="shell category-inner">
+          <nav class="category-nav" aria-label="Categorías de productos">
+            <button class="navbtn" onclick="go('home')">Línea Blanca</button>
+            <button class="navbtn" onclick="go('home')">Electrodomésticos</button>
+            <button class="navbtn" onclick="go('home')">Muebles</button>
+            <button class="navbtn" onclick="go('home')">Tecnología</button>
+          </nav>
         </div>
       </div>
     </header>
