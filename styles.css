@@ -114,16 +114,19 @@ nav {
   min-width:0
 }
 .hero-visual {
-  flex:0 1 380px;
+  flex:0 1 480px;
+  height:245px;
   display:flex;
   justify-content:center;
-  align-items:center
+  align-items:center;
+  overflow:hidden
 }
 .hero-art {
   display:block;
   width:100%;
-  max-width:380px;
-  height:auto
+  height:100%;
+  object-fit:cover;
+  object-position:right center
 }
 .hero h1 {
   max-width:580px;
@@ -434,7 +437,8 @@ nav {
   .hero-visual {
     flex:0 0 auto;
     width:100%;
-    max-width:340px;
+    max-width:440px;
+    height:225px;
     align-self:center;
     margin-top:-5px
   }
