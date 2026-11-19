@@ -102,31 +102,41 @@ nav {
 .hero {
   background:linear-gradient(115deg,var(--navy),#23447e);
   color:#fff;
-  padding:38px;
+  min-height:380px;
+  box-sizing:border-box;
+  padding:48px;
   border-radius:16px;
   display:flex;
   align-items:center;
-  justify-content:space-between;
-  gap:25px
+  position:relative;
+  overflow:hidden
 }
 .hero-copy {
-  flex:1 1 58%;
-  min-width:0
+  flex:0 1 52%;
+  max-width:620px;
+  min-width:0;
+  position:relative;
+  z-index:1
 }
 .hero-visual {
-  flex:0 1 480px;
-  height:245px;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  overflow:hidden
+  position:absolute;
+  top:0;
+  right:0;
+  width:65%;
+  height:100%;
+  overflow:hidden;
+  clip-path:ellipse(70% 120% at 100% 50%);
+  background:linear-gradient(145deg,#dbe7f3 0%,#eef2f6 45%,#9db1c9 100%);
+  z-index:0
 }
 .hero-art {
   display:block;
   width:100%;
   height:100%;
   object-fit:cover;
-  object-position:right center
+  object-position:right center;
+  transform:scale(1.04);
+  transform-origin:right center
 }
 .hero h1 {
   max-width:580px;
@@ -432,15 +442,27 @@ nav {
   .hero {
     padding:25px;
     flex-direction:column;
-    align-items:stretch
+    align-items:stretch;
+    min-height:0
+  }
+  .hero-copy {
+    flex:0 0 auto;
+    max-width:none
   }
   .hero-visual {
-    flex:0 0 auto;
+    position:relative;
+    top:auto;
+    right:auto;
     width:100%;
     max-width:440px;
-    height:225px;
+    height:200px;
     align-self:center;
-    margin-top:-5px
+    margin-top:18px;
+    clip-path:none;
+    border-radius:12px
+  }
+  .hero-art {
+    transform:scale(1.16)
   }
   .grid {
     grid-template-columns:repeat(2,minmax(0,1fr));
