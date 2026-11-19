@@ -1,0 +1,8 @@
+Agrega aquí las fotografías reales de los productos en formato JPG, con estos nombres exactos:
+
+- refrigerador.jpg
+- smart-tv.jpg
+- set-ollas.jpg
+- sofa.jpg
+
+El catálogo, la ficha del producto y el carro ya buscan estas imágenes. Si todavía falta una foto, se muestra el emoji anterior como respaldo. Usa imágenes propias o con permiso de reutilización.

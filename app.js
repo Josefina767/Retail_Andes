@@ -1,27 +1,28 @@
+const productImages={refri:'assets/refrigerador.jpg',tv:'assets/smart-tv.jpg',ollas:'assets/set-ollas.jpg',sofa:'assets/sofa.jpg'};
 const products=[
 {
-  id:'refri',name:'Refrigerador No Frost 350L',price:389990,emoji:'🧊',stock: {
+  id:'refri',name:'Refrigerador No Frost 350L',price:389990,emoji:'🧊',image:productImages.refri,stock: {
     'Providencia':4,'Valparaíso':0,'Concepción':2,'Centro de Distribución':12
   }
   ,desc:'Refrigerador No Frost de 350 litros, eficiencia energética A+, sistema de enfriamiento uniforme.'
 }
 ,
 {
-  id:'tv',name:'Smart TV 55” 4K',price:329990,emoji:'📺',stock: {
+  id:'tv',name:'Smart TV 55” 4K',price:329990,emoji:'📺',image:productImages.tv,stock: {
     'Providencia':0,'Valparaíso':3,'Concepción':1,'Centro de Distribución':8
   }
   ,desc:'Smart TV 4K UHD de 55 pulgadas con acceso a tus aplicaciones favoritas.'
 }
 ,
 {
-  id:'ollas',name:'Set Ollas Antiadherentes',price:45990,emoji:'🍳',stock: {
+  id:'ollas',name:'Set Ollas Antiadherentes',price:45990,emoji:'🍳',image:productImages.ollas,stock: {
     'Providencia':8,'Valparaíso':5,'Concepción':3,'Centro de Distribución':20
   }
   ,desc:'Set de cocina antiadherente, práctico y durable para el uso diario.'
 }
 ,
 {
-  id:'sofa',name:'Sofá 3 Cuerpos Gris',price:219990,emoji:'🛋️',stock: {
+  id:'sofa',name:'Sofá 3 Cuerpos Gris',price:219990,emoji:'🛋️',image:productImages.sofa,stock: {
     'Providencia':0,'Valparaíso':0,'Concepción':0,'Centro de Distribución':3
   }
   ,desc:'Sofá de tres cuerpos con tapiz gris. Disponibilidad desde el centro de distribución.'
@@ -45,7 +46,7 @@ async function connectDatabase() {
     const {data,error}=await supabaseClient.from('products').select('id,name,price,emoji,description,inventory(location,quantity)').eq('active',true).order('id');
     if(error) throw error;
     if(data?.length) {
-      products.splice(0,products.length,...data.map(p=>({id:p.id,name:p.name,price:p.price,emoji:p.emoji,desc:p.description,stock:Object.fromEntries((p.inventory||[]).map(i=>[i.location,i.quantity]))})));
+      products.splice(0,products.length,...data.map(p=>({id:p.id,name:p.name,price:p.price,emoji:p.emoji,image:productImages[p.id]||'',desc:p.description,stock:Object.fromEntries((p.inventory||[]).map(i=>[i.location,i.quantity]))})));
       databaseReady=true;
       renderHome(document.getElementById('search').value);
     }
@@ -64,9 +65,14 @@ function go(id) {
   }
   )
 }
+function productImage(p,className='art') {
+  const image=p.image?`<img src="${p.image}" alt="${p.name}" onerror="this.hidden=true;this.nextElementSibling.hidden=false">`:'';
+  const fallback=`<span class="emoji-fallback"${p.image?' hidden':''}>${p.emoji||''}</span>`;
+  return `<div class="${className}">${image}${fallback}</div>`
+}
 function renderHome(filter='') {
   let grid=document.getElementById('product-grid');
-  grid.innerHTML=products.filter(p=>p.name.toLowerCase().includes(filter.toLowerCase())).map(p=>`<article class="card"><div class="art" aria-hidden="true">${p.emoji}</div><div class="cardbody"><h3>${p.name}</h3><div class="price">${fmt(p.price)}</div><div class="stock">● ${Object.values(p.stock).filter(n=>n>0).length} ubicaciones con stock</div><button class="btn" onclick="openProduct('${p.id}')">Ver producto</button></div></article>`).join('')||'<p>No encontramos productos con ese nombre. Prueba con otra búsqueda.</p>'
+  grid.innerHTML=products.filter(p=>p.name.toLowerCase().includes(filter.toLowerCase())).map(p=>`<article class="card">${productImage(p)}<div class="cardbody"><h3>${p.name}</h3><div class="price">${fmt(p.price)}</div><div class="stock">● ${Object.values(p.stock).filter(n=>n>0).length} ubicaciones con stock</div><button class="btn" onclick="openProduct('${p.id}')">Ver producto</button></div></article>`).join('')||'<p>No encontramos productos con ese nombre. Prueba con otra búsqueda.</p>'
 }
 function openProduct(id) {
   currentProduct=id;
@@ -75,7 +81,7 @@ function openProduct(id) {
 }
 function renderPdp() {
   let p=products.find(x=>x.id===currentProduct);
-  document.getElementById('pdp').innerHTML=`<p class="crumb"><a href="#" onclick="go('home')">Inicio</a> / Catálogo / ${p.name}</p><div class="pdp"><div class="art">${p.emoji}</div><div><span class="tag">Stock referencial</span><h1>${p.name}</h1><div class="price">${fmt(p.price)}</div><p class="muted">${p.desc}</p><h3>Disponibilidad por ubicación</h3><div class="stock-list">${Object.entries(p.stock).map(([l,n])=>`<div class="stock-item"><b>${l}</b>${n?`${n} unidades`:'Sin stock'}</div>`).join('')}</div><h3>¿Cómo quieres recibirlo?</h3><div class="choice-row"><button class="choice ${delivery==='pickup'?'selected':''}" onclick="setDelivery('pickup')">🏬 Retiro en tienda</button><button class="choice ${delivery==='ship'?'selected':''}" onclick="setDelivery('ship')">🚚 Despacho a domicilio</button></div>${delivery==='pickup'?`<div class="field"><label for="store">Tienda de retiro</label><select id="store">${Object.entries(p.stock).filter(([l,n])=>l!=='Centro de Distribución'&&n>0).map(([l])=>`<option>${l}</option>`).join('')||'<option disabled>Sin tiendas disponibles</option>'}</select></div>`:`<div class="field"><label for="address">Comuna de despacho</label><select id="address"><option>Providencia</option><option>Santiago Centro</option><option>Valparaíso</option><option>Concepción</option></select><small class="muted">Costo y plazo simulados se calculan en el carro.</small></div>`}<div class="field"><label for="quantity">Cantidad</label><input id="quantity" class="qty" type="number" min="1" max="10" value="1"></div><button class="btn" onclick="addCart('${p.id}')">Agregar al carro</button></div></div>`
+  document.getElementById('pdp').innerHTML=`<p class="crumb"><a href="#" onclick="go('home')">Inicio</a> / Catálogo / ${p.name}</p><div class="pdp">${productImage(p)}<div><span class="tag">Stock referencial</span><h1>${p.name}</h1><div class="price">${fmt(p.price)}</div><p class="muted">${p.desc}</p><h3>Disponibilidad por ubicación</h3><div class="stock-list">${Object.entries(p.stock).map(([l,n])=>`<div class="stock-item"><b>${l}</b>${n?`${n} unidades`:'Sin stock'}</div>`).join('')}</div><h3>¿Cómo quieres recibirlo?</h3><div class="choice-row"><button class="choice ${delivery==='pickup'?'selected':''}" onclick="setDelivery('pickup')">🏬 Retiro en tienda</button><button class="choice ${delivery==='ship'?'selected':''}" onclick="setDelivery('ship')">🚚 Despacho a domicilio</button></div>${delivery==='pickup'?`<div class="field"><label for="store">Tienda de retiro</label><select id="store">${Object.entries(p.stock).filter(([l,n])=>l!=='Centro de Distribución'&&n>0).map(([l])=>`<option>${l}</option>`).join('')||'<option disabled>Sin tiendas disponibles</option>'}</select></div>`:`<div class="field"><label for="address">Comuna de despacho</label><select id="address"><option>Providencia</option><option>Santiago Centro</option><option>Valparaíso</option><option>Concepción</option></select><small class="muted">Costo y plazo simulados se calculan en el carro.</small></div>`}<div class="field"><label for="quantity">Cantidad</label><input id="quantity" class="qty" type="number" min="1" max="10" value="1"></div><button class="btn" onclick="addCart('${p.id}')">Agregar al carro</button></div></div>`
 }
 function setDelivery(x) {
   delivery=x;
@@ -112,7 +118,7 @@ function renderCart() {
     return
   }
   let t=totals();
-  el.innerHTML=`<div class="cols"><div class="panel">${cart.map((x,i)=>{let p=products.find(y=>y.id===x.id);return`<div class="cartrow"><div class="miniart">${p.emoji}</div><div><b>${p.name}</b><div class="muted">${x.delivery==='pickup'?'Retiro':'Despacho'} · ${x.where}</div><label class="muted">Cantidad <input class="qty" type="number" min="1" max="10" value="${x.qty}" onchange="changeQty(${i},this.value)"></label></div><b>${fmt(p.price*x.qty)}</b><button class="btn danger remove" onclick="removeItem(${i})">Quitar</button></div>`}).join('')}<button class="btn secondary" onclick="go('home')">Seguir comprando</button></div><aside class="panel"><h2>Resumen</h2><div class="sumrow"><span>Subtotal</span><b>${fmt(t.subtotal)}</b></div><div class="sumrow"><span>Despacho</span><b>${t.shipping?fmt(t.shipping):'Gratis'}</b></div><div class="sumrow total"><span>Total</span><span>${fmt(t.total)}</span></div><button class="btn full" onclick="go('checkout')">Ir a pagar</button></aside></div>`
+  el.innerHTML=`<div class="cols"><div class="panel">${cart.map((x,i)=>{let p=products.find(y=>y.id===x.id);return`<div class="cartrow">${productImage(p,'miniart')}<div><b>${p.name}</b><div class="muted">${x.delivery==='pickup'?'Retiro':'Despacho'} · ${x.where}</div><label class="muted">Cantidad <input class="qty" type="number" min="1" max="10" value="${x.qty}" onchange="changeQty(${i},this.value)"></label></div><b>${fmt(p.price*x.qty)}</b><button class="btn danger remove" onclick="removeItem(${i})">Quitar</button></div>`}).join('')}<button class="btn secondary" onclick="go('home')">Seguir comprando</button></div><aside class="panel"><h2>Resumen</h2><div class="sumrow"><span>Subtotal</span><b>${fmt(t.subtotal)}</b></div><div class="sumrow"><span>Despacho</span><b>${t.shipping?fmt(t.shipping):'Gratis'}</b></div><div class="sumrow total"><span>Total</span><span>${fmt(t.total)}</span></div><button class="btn full" onclick="go('checkout')">Ir a pagar</button></aside></div>`
 }
 function changeQty(i,v) {
   cart[i].qty=Math.max(1,Math.min(10,parseInt(v)||1));
@@ -174,3 +180,5 @@ document.getElementById('search').addEventListener('input',e=>renderHome(e.targe
 renderHome();
 persist();
 connectDatabase();
+
+
