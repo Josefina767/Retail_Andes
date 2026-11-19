@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title">
+  <title id="title">Tienda Retail Andes</title>
+  <circle cx="119" cy="30" r="15" fill="#ff861c"/>
+  <path d="m16 78 32-40 22 26 20-28 46 54H16z" fill="#d8e8ff" opacity=".95"/>
+  <path d="m37 76 11-14 13 15-7-2-6 5-5-4zM83 65l7-9 12 14-8-3-5 4z" fill="#9bbbe8"/>
+  <path d="M25 76h110v59H25z" fill="#fff"/>
+  <path d="m17 78 9-22h108l9 22z" fill="#ff861c"/>
+  <path d="m26 56 9 22H17zm27 0 5 22H35zm27 0 1 22H58zm27 0-3 22H81zm27 0-7 22h-23l3-22z" fill="#f4f7fc"/>
+  <path d="M38 93h35v42H38z" fill="#dce8f6"/>
+  <path d="M45 100h21v35H45z" fill="#193969"/>
+  <path d="M88 94h31v23H88z" fill="#dce8f6"/>
+  <path d="M94 100h19v11H94z" fill="#193969"/>
+  <path d="M24 135h112v8H24z" fill="#ff861c"/>
+  <path d="M51 108h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+</svg>

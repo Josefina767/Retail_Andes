@@ -134,11 +134,20 @@ nav {
   padding:0 5px
 }
 .hero-badge {
-  font-size:58px;
+  width:172px;
+  height:156px;
+  display:grid;
+  place-items:center;
   background:#ffffff14;
   border:1px solid #ffffff44;
   border-radius:20px;
-  padding:18px 28px
+  padding:18px 28px;
+  box-sizing:border-box
+}
+.hero-store-icon {
+  display:block;
+  width:112px;
+  height:112px
 }
 .btn {
   border:0;
