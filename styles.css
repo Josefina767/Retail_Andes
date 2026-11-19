@@ -152,6 +152,7 @@ button {
 .category-nav {
   display:flex;
   align-items:center;
+  justify-content:center;
   gap:7px;
   min-height:48px
 }
@@ -528,6 +529,7 @@ button {
   }
   .category-nav {
     overflow:auto;
+    justify-content:flex-start;
     min-height:44px;
     gap:2px;
     scrollbar-width:none
