@@ -137,38 +137,51 @@ function renderCheckout() {
     return
   }
   let t=totals();
-  el.innerHTML=`<div class="cols"><form class="panel" id="checkout-form"><h2>Datos del comprador</h2><div class="field"><label for="fullname">Nombre completo</label><input id="fullname" autocomplete="name" required placeholder="Nombre y apellido"></div><div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="email" required placeholder="nombre@correo.cl"></div><div class="field"><label for="phone">Teléfono</label><input id="phone" type="tel" autocomplete="tel" required placeholder="+56 9 1234 5678"></div><h2>Pago</h2><div class="pay-choice">🔒 Webpay · Pago seguro simulado</div><p class="muted">Este prototipo no solicita ni procesa datos de tarjetas. Al confirmar se mostrará un resultado de pago simulado.</p><button class="btn" type="submit">Confirmar y pagar ${fmt(t.total)}</button></form><aside class="panel"><h2>Tu pedido</h2>${cart.map(x=>{let p=products.find(y=>y.id===x.id);return`<div class="sumrow"><span>${p.name} × ${x.qty}</span><b>${fmt(p.price*x.qty)}</b></div><small class="muted">${x.delivery==='pickup'?'Retiro':'Despacho'} · ${x.where}</small>`}).join('<hr>')}<div class="sumrow"><span>Subtotal</span><b>${fmt(t.subtotal)}</b></div><div class="sumrow"><span>Despacho</span><b>${t.shipping?fmt(t.shipping):'Gratis'}</b></div><div class="sumrow total"><span>Total</span><b>${fmt(t.total)}</b></div></aside></div>`;
+  el.innerHTML=`<div class="cols"><form class="panel" id="checkout-form"><h2>Datos del comprador</h2><div class="field"><label for="fullname">Nombre completo</label><input id="fullname" autocomplete="name" required placeholder="Nombre y apellido"></div><div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="email" required placeholder="nombre@correo.cl"></div><div class="field"><label for="phone">Teléfono</label><input id="phone" type="tel" autocomplete="tel" required placeholder="+56 9 1234 5678"></div><h2>Pago</h2><div class="pay-choice">🔒 Flow Sandbox · entorno de pruebas</div><p class="muted">Serás redirigido al entorno de pruebas de Flow. Usa allí los datos de prueba habilitados por Flow; no ingreses tarjetas reales.</p><button class="btn" type="submit">Continuar a Flow ${fmt(t.total)}</button></form><aside class="panel"><h2>Tu pedido</h2>${cart.map(x=>{let p=products.find(y=>y.id===x.id);return`<div class="sumrow"><span>${p.name} × ${x.qty}</span><b>${fmt(p.price*x.qty)}</b></div><small class="muted">${x.delivery==='pickup'?'Retiro':'Despacho'} · ${x.where}</small>`}).join('<hr>')}<div class="sumrow"><span>Subtotal</span><b>${fmt(t.subtotal)}</b></div><div class="sumrow"><span>Despacho</span><b>${t.shipping?fmt(t.shipping):'Gratis'}</b></div><div class="sumrow total"><span>Total</span><b>${fmt(t.total)}</b></div></aside></div>`;
   document.getElementById('checkout-form').addEventListener('submit',finishOrder)
 }
 function finishOrder(e) {
   e.preventDefault();
   if(!supabaseClient||!databaseReady) {
-    toast('Configura Supabase para guardar pedidos en la base de datos.');
+    toast('Conecta la base de datos antes de iniciar el pago de prueba.');
     return;
   }
   let name=document.getElementById('fullname').value.trim();
   const submit=e.submitter;
   submit.disabled=true;
-  submit.textContent='Guardando pedido…';
-  supabaseClient.rpc('place_order',{
-    customer_name:name,
-    customer_email:document.getElementById('email').value.trim(),
-    customer_phone:document.getElementById('phone').value.trim(),
-    items:cart.map(x=>({id:x.id,qty:x.qty,delivery:x.delivery,where:x.where}))
-  }).then(({data,error})=>{
+  submit.textContent='Conectando con Flow…';
+  supabaseClient.functions.invoke('flow-payment',{body:{action:'create',customer:{name,email:document.getElementById('email').value.trim(),phone:document.getElementById('phone').value.trim()},items:cart.map(x=>({id:x.id,qty:x.qty,delivery:x.delivery,where:x.where}))}}).then(({data,error})=>{
     if(error) throw error;
-    cart=[];
-    persist();
-    document.getElementById('checkout').innerHTML=`<div class="panel empty"><div style="font-size:56px">✅</div><h1>¡Listo! La compra de prueba salió bien</h1><p>Gracias, ${name}. Tu pedido #${data.order_id} quedó guardado.</p><p class="muted">El pago es simulado; no se almacenaron datos de tarjeta.</p><button class="btn" onclick="go('home')">Volver al inicio</button></div>`;
-    document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id==='checkout'));
-    window.scrollTo({top:0,behavior:'smooth'});
+    if(!data?.url||!data?.token) throw new Error('Flow no devolvió el enlace de pago.');
+    window.location.assign(`${data.url}?token=${encodeURIComponent(data.token)}`);
   }).catch(error=>{
-    console.error('No se pudo guardar el pedido:',error.message);
-    toast(error.message||'No se pudo guardar el pedido. Inténtalo nuevamente.');
+    console.error('No se pudo iniciar el pago de prueba:',error.message);
+    toast(error.message||'No se pudo iniciar Flow. Revisa la configuración del entorno de pruebas.');
     submit.disabled=false;
-    submit.textContent='Confirmar y pagar';
+    submit.textContent='Reintentar pago';
   });
   return;
+}
+async function handleFlowReturn() {
+  const token=new URLSearchParams(window.location.search).get('token');
+  if(!token||!supabaseClient) return;
+  history.replaceState({},document.title,window.location.pathname);
+  go('checkout');
+  const el=document.getElementById('checkout-content');
+  el.innerHTML='<div class="panel empty"><h2>Estamos verificando tu pago</h2><p class="muted">Esperando confirmación segura de Flow Sandbox…</p></div>';
+  try {
+    const {data,error}=await supabaseClient.functions.invoke('flow-payment',{body:{action:'status',token}});
+    if(error) throw error;
+    if(data?.status===2&&data?.orderId) {
+      cart=[];persist();
+      el.innerHTML=`<div class="panel empty"><div style="font-size:56px">✅</div><h1>Pago aprobado en Flow Sandbox</h1><p>Tu pedido #${data.orderId} quedó registrado.</p><p class="muted">Fue una transacción de prueba; no se realizó un cobro real.</p><button class="btn" onclick="go('home')">Volver al inicio</button></div>`;
+    } else {
+      el.innerHTML='<div class="panel empty"><h2>El pago aún no está aprobado</h2><p class="muted">Flow informó que la transacción sigue pendiente o fue rechazada. No se registró el pedido como pagado.</p><button class="btn" onclick="go(\'cart\')">Volver al carro</button></div>';
+    }
+  } catch(error) {
+    console.error('No se pudo verificar el resultado del pago:',error.message);
+    el.innerHTML='<div class="panel empty"><h2>No pudimos confirmar el pago</h2><p class="muted">Revisa el estado en Flow Sandbox y vuelve a intentar la verificación.</p><button class="btn" onclick="go(\'cart\')">Volver al carro</button></div>';
+  }
 }
 function toast(s) {
   let e=document.getElementById('toast');
@@ -179,6 +192,6 @@ function toast(s) {
 document.getElementById('search').addEventListener('input',e=>renderHome(e.target.value));
 renderHome();
 persist();
-connectDatabase();
+connectDatabase().then(handleFlowReturn);
 
 
