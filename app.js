@@ -43,20 +43,25 @@ async function connectDatabase() {
   if(!window.supabase||!config.url||config.url.includes('TU-PROYECTO')||!config.anonKey||config.anonKey.includes('TU-CLAVE')) return;
   try {
     supabaseClient=window.supabase.createClient(config.url,config.anonKey);
-    const {data,error}=await supabaseClient.from('products').select('id,name,price,emoji,description,inventory(location,quantity)').eq('active',true).order('id');
-    if(error) throw error;
-    if(data?.length) {
-      products.splice(0,products.length,...data.map(p=>({id:p.id,name:p.name,price:p.price,emoji:p.emoji,image:productImages[p.id]||'',desc:p.description,stock:Object.fromEntries((p.inventory||[]).map(i=>[i.location,i.quantity]))})));
-      databaseReady=true;
-      renderHome(document.getElementById('search').value);
-    }
+    await refreshInventory();
   } catch(error) {
     console.error('No se pudo conectar con Supabase:',error.message);
     toast('No se pudo conectar con la base de datos. Se muestran datos de demostración.');
   }
 }
+async function refreshInventory() {
+  if(!supabaseClient) return;
+  const {data,error}=await supabaseClient.from('products').select('id,name,price,emoji,description,inventory(location,quantity)').eq('active',true).order('id');
+  if(error) throw error;
+  if(data?.length) {
+    products.splice(0,products.length,...data.map(p=>({id:p.id,name:p.name,price:p.price,emoji:p.emoji,image:productImages[p.id]||'',desc:p.description,stock:Object.fromEntries((p.inventory||[]).map(i=>[i.location,i.quantity]))})));
+    databaseReady=true;
+    renderHome(document.getElementById('search').value);
+  }
+}
 function go(id) {
   document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));
+  if(id==='home'&&databaseReady) refreshInventory().catch(error=>console.error('No se pudo actualizar el stock:',error.message));
   if(id==='pdp')renderPdp();
   if(id==='cart')renderCart();
   if(id==='checkout')renderCheckout();
@@ -72,7 +77,7 @@ function productImage(p,className='art') {
 }
 function renderHome(filter='') {
   let grid=document.getElementById('product-grid');
-  grid.innerHTML=products.filter(p=>p.name.toLowerCase().includes(filter.toLowerCase())).map(p=>`<article class="card">${productImage(p)}<div class="cardbody"><h3>${p.name}</h3><div class="price">${fmt(p.price)}</div><div class="stock">● ${Object.values(p.stock).filter(n=>n>0).length} ubicaciones con stock</div><button class="btn" onclick="openProduct('${p.id}')">Ver producto</button></div></article>`).join('')||'<p>No encontramos productos con ese nombre. Prueba con otra búsqueda.</p>'
+  grid.innerHTML=products.filter(p=>p.name.toLowerCase().includes(filter.toLowerCase())).map(p=>{const units=Object.values(p.stock).reduce((sum,quantity)=>sum+quantity,0);const locations=Object.values(p.stock).filter(quantity=>quantity>0).length;return`<article class="card">${productImage(p)}<div class="cardbody"><h3>${p.name}</h3><div class="price">${fmt(p.price)}</div><div class="stock">● ${units} unidades · ${locations} ubicaciones con stock</div><button class="btn" onclick="openProduct('${p.id}')">Ver producto</button></div></article>`}).join('')||'<p>No encontramos productos con ese nombre. Prueba con otra búsqueda.</p>'
 }
 function openProduct(id) {
   currentProduct=id;
@@ -173,6 +178,11 @@ async function handleFlowReturn() {
     const {data,error}=await supabaseClient.functions.invoke('flow-payment',{body:{action:'status',token}});
     if(error) throw error;
     if(data?.status===2&&data?.orderId) {
+      try {
+        await refreshInventory();
+      } catch(stockError) {
+        console.error('El pago se aprobó, pero no pudimos refrescar el stock visual:',stockError.message);
+      }
       cart=[];persist();
       el.innerHTML=`<div class="panel empty"><div style="font-size:56px">✅</div><h1>Pago aprobado en Flow Sandbox</h1><p>Tu pedido #${data.orderId} quedó registrado.</p><p class="muted">Fue una transacción de prueba; no se realizó un cobro real.</p><button class="btn" onclick="go('home')">Volver al inicio</button></div>`;
     } else {
