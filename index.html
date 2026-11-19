@@ -1,18 +1,26 @@
 <!doctype html>
 <html lang="es">
   <head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Retail Andes | Compra omnicanal</title><link rel="stylesheet" href="styles.css">
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102c59"><title>Retail Andes | Compra omnicanal</title><link rel="icon" href="assets/retail-andes.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
   </head>
   <body>
     <header class="top">
       <div class="shell bar">
-        <div class="brand" onclick="go('home')">
-          Retail<span>Andes</span>
+        <div class="brand" onclick="go('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('home')}" role="button" tabindex="0" aria-label="Retail Andes, ir al inicio">
+          <img class="brand-mark" src="assets/retail-andes.svg" alt="">
+          <span class="brand-name">Retail<span>Andes</span></span>
         </div>
         <nav>
           <button class="navbtn" onclick="go('home')">Línea Blanca</button><button class="navbtn" onclick="go('home')">Electrodomésticos</button><button class="navbtn" onclick="go('home')">Muebles</button><button class="navbtn" onclick="go('home')">Tecnología</button>
         </nav>
-        <button class="cart-link" onclick="go('cart')">🛒 Carro <span id="cart-count">0</span></button>
+        <button class="cart-link" onclick="go('cart')" aria-label="Abrir carro de compras">
+          <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"></path>
+            <circle cx="10" cy="20" r="1.4"></circle>
+            <circle cx="18" cy="20" r="1.4"></circle>
+          </svg>
+          Carro <span id="cart-count">0</span>
+        </button>
       </div>
       <div class="search">
         <div class="shell">

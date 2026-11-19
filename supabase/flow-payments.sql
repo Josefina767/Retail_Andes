@@ -12,7 +12,6 @@ create table if not exists public.flow_payments (
   order_id bigint references public.orders(id),
   created_at timestamptz not null default now()
 );
-
 alter table public.flow_payments enable row level security;
 revoke all on public.flow_payments from anon, authenticated, public;
 grant all on public.flow_payments to service_role;

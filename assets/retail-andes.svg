@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Símbolo de Retail Andes</title>
+  <rect width="64" height="64" rx="16" fill="#102c59"/>
+  <circle cx="47" cy="16" r="7" fill="#ff861c"/>
+  <path d="M8 43 22 25l9 11 9-13 16 20v9H8z" fill="#fff"/>
+  <path d="m22 25 5 6-4 2-4-4zm18-2 5 7-5 3-5-4z" fill="#dce7f5"/>
+  <path d="M8 47h48v5H8z" fill="#ff861c"/>
+</svg>
