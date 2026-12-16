@@ -33,7 +33,10 @@ async function callFlow(params: Record<string, string>, method: "POST" | "GET") 
   const query = new URLSearchParams(signed);
   const response = await fetch(`${flowBaseUrl}${method === "GET" ? "/payment/getStatus?" + query : "/payment/create"}`, {
     method,
-    headers: method === "POST" ? { "Content-Type": "application/x-www-form-urlencoded" } : undefined,
+    headers: {
+      "Accept": "application/json",
+      ...(method === "POST" ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
+    },
     body: method === "POST" ? query.toString() : undefined,
   });
   const contentType = response.headers.get("content-type") ?? "";
@@ -47,7 +50,7 @@ async function callFlow(params: Record<string, string>, method: "POST" | "GET") 
       contentType,
     });
     throw new Error(
-      `Flow Sandbox respondió con un formato inesperado (HTTP ${response.status}). Revisa el estado del servicio y las credenciales de prueba configuradas en Supabase.`,
+      `Flow Sandbox respondió con un formato inesperado (HTTP ${response.status}; tipo ${contentType || "desconocido"}). La API debe devolver JSON; revisa el servicio y las credenciales de prueba en Supabase.`,
     );
   }
   if (!response.ok || data.code) {
