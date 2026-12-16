@@ -33,6 +33,7 @@ async function callFlow(params: Record<string, string>, method: "POST" | "GET") 
   const query = new URLSearchParams(signed);
   const response = await fetch(`${flowBaseUrl}${method === "GET" ? "/payment/getStatus?" + query : "/payment/create"}`, {
     method,
+    redirect: "manual",
     headers: {
       "Accept": "application/json",
       ...(method === "POST" ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
@@ -45,12 +46,27 @@ async function callFlow(params: Record<string, string>, method: "POST" | "GET") 
   try {
     data = rawResponse ? JSON.parse(rawResponse) : {};
   } catch {
+    const pageTitle = rawResponse.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/\s+/g, " ").trim().slice(0, 100) ?? "";
+    const locationHeader = response.headers.get("location");
+    let redirectHost = "";
+    try {
+      if (locationHeader) redirectHost = new URL(locationHeader, response.url).hostname;
+    } catch {}
+    const endpointHost = new URL(response.url).hostname;
     console.error("Flow devolvió una respuesta que no es JSON", {
       status: response.status,
       contentType,
+      endpointHost,
+      redirectHost,
+      pageTitle,
     });
+    const destinationInfo = redirectHost
+      ? `redirección a ${redirectHost}`
+      : pageTitle
+      ? `página "${pageTitle}"`
+      : `respuesta desde ${endpointHost}`;
     throw new Error(
-      `Flow Sandbox respondió con un formato inesperado (HTTP ${response.status}; tipo ${contentType || "desconocido"}). La API debe devolver JSON; revisa el servicio y las credenciales de prueba en Supabase.`,
+      `Flow Sandbox respondió un formato inesperado (HTTP ${response.status}; tipo ${contentType || "desconocido"}; ${destinationInfo}).`,
     );
   }
   if (!response.ok || data.code) {
