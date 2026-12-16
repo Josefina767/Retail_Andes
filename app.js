@@ -173,11 +173,15 @@ async function paymentErrorMessage(error) {
   if(response&&typeof response.clone==='function') {
     try {
       const payload=await response.clone().json();
-      if(typeof payload?.error==='string'&&payload.error.trim()) return payload.error;
+      if(typeof payload?.error==='string'&&payload.error.trim()) {
+        if(/^Unexpected token ['"]?</.test(payload.error)) return 'Flow Sandbox respondió una página web en lugar de los datos del pago. Revisa la configuración de la función de pago en Supabase.';
+        return payload.error;
+      }
       if(typeof payload?.message==='string'&&payload.message.trim()) return payload.message;
     } catch {
       try {
         const text=await response.clone().text();
+        if(/^<!doctype html|^<html/i.test(text.trim())) return 'El servicio de pago respondió una página web en lugar de datos. Revisa la función flow-payment y su configuración en Supabase.';
         if(text.trim()) return text.trim();
       } catch {}
     }

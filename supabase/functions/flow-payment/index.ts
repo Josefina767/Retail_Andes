@@ -36,8 +36,24 @@ async function callFlow(params: Record<string, string>, method: "POST" | "GET") 
     headers: method === "POST" ? { "Content-Type": "application/x-www-form-urlencoded" } : undefined,
     body: method === "POST" ? query.toString() : undefined,
   });
-  const data = await response.json();
-  if (!response.ok || data.code) throw new Error(data.message || "Flow rechazó la solicitud.");
+  const contentType = response.headers.get("content-type") ?? "";
+  const rawResponse = await response.text();
+  let data: Record<string, unknown>;
+  try {
+    data = rawResponse ? JSON.parse(rawResponse) : {};
+  } catch {
+    console.error("Flow devolvió una respuesta que no es JSON", {
+      status: response.status,
+      contentType,
+    });
+    throw new Error(
+      `Flow Sandbox respondió con un formato inesperado (HTTP ${response.status}). Revisa el estado del servicio y las credenciales de prueba configuradas en Supabase.`,
+    );
+  }
+  if (!response.ok || data.code) {
+    const message = typeof data.message === "string" ? data.message : "Flow rechazó la solicitud.";
+    throw new Error(message);
+  }
   return data;
 }
 
@@ -126,6 +142,9 @@ Deno.serve(async (request) => {
         urlConfirmation: confirmationUrl,
         urlReturn: returnUrl,
       }, "POST");
+      if (typeof flow.url !== "string" || typeof flow.token !== "string") {
+        throw new Error("Flow no devolvió un enlace y token de pago válidos.");
+      }
       const { error: updateError } = await supabase.from("flow_payments")
         .update({ flow_token: flow.token }).eq("commerce_order", commerceOrder);
       if (updateError) throw updateError;
